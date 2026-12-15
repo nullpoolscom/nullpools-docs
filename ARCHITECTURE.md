@@ -127,6 +127,7 @@ The `nullpools-zk-research` repository contains earlier Circom circuit research.
 ## Related repositories
 
 - [Web application](https://github.com/nullpoolscom/nullpools-web)
+- [API service](https://github.com/nullpoolscom/nullpools-api): RPC proxy (public RPCs; Solana uses Helius), swap quotes, asset registration, privacy accounts and the STRK20 credit worker
 - [API client contracts](https://github.com/nullpoolscom/nullpools-api-client)
 - [EVM contracts](https://github.com/nullpoolscom/nullpools-evm)
 - [Starknet contracts](https://github.com/nullpoolscom/nullpools-starknet)
