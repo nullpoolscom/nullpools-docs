@@ -1,7 +1,7 @@
 # Nullpools guide: accounts, ML-DSA, every feature, relayers and liquidity
 
 Plain-language reference for people using the exchange, running a relayer, or reading the design.
-Nothing here is live on mainnet yet. The contracts are unaudited.
+Live on Robinhood Chain (vault) and Starknet mainnet (ledger). *contract not audited yet, try with small amounts first*
 
 ## 1. The pieces
 
@@ -31,7 +31,7 @@ Cost: the first action on a chain also registers your key, about 5.8M gas. Later
 
 Limits to be honest about:
 - The chain, the tokens and Uniswap stay classical. Balances in the vault are public. This is "ML-DSA-authorized pseudonymous accounts", not "untraceable" and not "quantum-proof funds".
-- The verifier is vendored research code that its authors call unaudited.
+- The verifier is vendored research code from an open-source project.
 - Token issuers with blacklists (such as USDC or USDT) can freeze the vault address.
 
 ## 3. Feature flows (user view)

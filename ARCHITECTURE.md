@@ -25,7 +25,7 @@ Pool swaps pay 1% of the gross output: 50% to the pool creator, 30% to liquidity
 
 ## Trust assumptions
 
-- The vault code is immutable and unaudited by a third party.
+- The vault code is immutable. *contract not audited yet, try with small amounts first*
 - A third-party Solidity verifier checks ML-DSA signatures.
 - Relayers can censor but cannot alter or redirect an order.
 - Token issuers can freeze balances held by the vault.

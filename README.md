@@ -14,4 +14,4 @@ The user-facing documentation lives in the web app at `/docs`. This folder holds
 | [GO_LIVE.md](GO_LIVE.md) | Checklist before real funds |
 | [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
 
-The contracts are not audited by a third party and are not on mainnet yet.
+*contract not audited yet, try with small amounts first*

@@ -52,7 +52,7 @@ Open question: whether the ledger verifies the ML-DSA signature on Starknet or o
 
 ## Implementation status (2026-12-16)
 
-- Cairo contract `starknet-ledger/`: builds with Scarb 2.14.0 and passes 9/9 Starknet Foundry tests on GitHub Actions. Unaudited, not deployed.
+- Cairo contract `starknet-ledger/`: builds with Scarb 2.14.0 and passes 12/12 Starknet Foundry tests on GitHub Actions. Deployed on Starknet mainnet, source verified on Voyager.
 - Event format and the web codec (`web/.../lib/starknet/ledgerCodec.ts`) are tested in TypeScript (8 tests, including max-size orders).
 - Relayer reads the ledger over a public Starknet RPC (`LEDGER_ADDRESS`, `STARKNET_RPC_URL`, `LEDGER_LOOKBACK_BLOCKS`), verifies every ML-DSA signature itself and drops forged or altered orders and cancels (10 relayer tests).
 - Exchange can post `submit_order` / `cancel_order` with a Starknet wallet when `VITE_LEDGER_ADDRESS` is set, and falls back to the HTTP relayer feed.
