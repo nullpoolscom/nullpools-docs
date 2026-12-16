@@ -4,7 +4,7 @@ Status: design. Nothing in this document is built yet.
 
 ## Idea
 
-Starknet is the communication and record layer. The shared vault on each EVM chain is where funds live and where actions execute. ML-DSA signatures are the only authority.
+Starknet is the communication and record layer. The shared pool on each EVM chain is where funds live and where actions execute. ML-DSA signatures are the only authority.
 
 ```
 user ──signs (ML-DSA)──▶ Starknet ledger ──events──▶ relayer ──tx──▶ EVM vault

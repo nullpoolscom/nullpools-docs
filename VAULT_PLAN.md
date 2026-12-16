@@ -1,4 +1,4 @@
-# Nullpools Shared Vault + ML-DSA — Final Plan (draft for review)
+# Nullpools Shared Pool + ML-DSA — Final Plan (draft for review)
 
 Status: DRAFT. Lives only in the private monorepo. Contracts are written but **not compiled or tested** in the authoring sandbox (`forge` is blocked there). Run `forge build && forge test` locally/CI before relying on anything here. Not audited. Do not deploy to mainnet before an audit.
 
@@ -6,7 +6,7 @@ Scope of phase 1: **EVM chains only**. Solana is a later phase.
 
 ## 1. Model
 
-- One **shared vault per EVM chain**. Same bytecode on every chain, same address via CREATE2.
+- One **shared pool per EVM chain**. Same bytecode on every chain, same address via CREATE2.
 - **Accounts** are identified by `keccak256(mldsaPublicKey)`. One seed in the browser yields the same account id on every chain. Balances are per chain.
 - Every user action is a **signed order** (ML-DSA) executed by any **relayer** in one vault transaction, so each action has its own explorer hash.
 - The vault is **ownerless and non-upgradeable**: no owner, no proxy, no pause, no admin setter. Configuration is immutable and fixed at deployment.
@@ -34,7 +34,7 @@ Pool prices follow the real market. The vault never sets a price. LPs carry pric
 - A flat 0.1% does not work for small orders (ML-DSA verification is ~1.23M gas), which is why the fee is part of the signed order.
 - Users can always self-relay. This is the liveness guarantee, since no admin can fix a censoring relayer set.
 - Known risks: fee front-running on chains with a public mempool (optional `relayer` field in the order, 0 = anyone); relayers see the user's IP (mitigate with multiple relayers / proxies).
-- Web UI (`/relayer`): create a local relayer key, pick chains via a checklist, a chain can only be enabled when the relayer address holds at least the minimum gas balance on that chain.
+- Web UI (`/app`, Network section): create a local relayer key, pick chains via a checklist, a chain can only be enabled when the relayer address holds at least the minimum gas balance on that chain.
 
 ## 4. ML-DSA
 
