@@ -1,7 +1,7 @@
 # Nullpools guide: accounts, ML-DSA, every feature, relayers and liquidity
 
 Plain-language reference for people using the exchange, running a relayer, or reading the design.
-Nothing here is live on mainnet yet. The contracts are unaudited. Items marked **Planned** are not built.
+Nothing here is live on mainnet yet. The contracts are unaudited.
 
 ## 1. The pieces
 
@@ -11,7 +11,7 @@ Nothing here is live on mainnet yet. The contracts are unaudited. Items marked *
 | **Vault** | One shared contract per EVM chain. No owner, no upgrade key, no pause. Keeps a balance per account and token. | Yes |
 | **Relayer** | Anyone running the relayer program. Sends your signed order to the vault and pays gas, in return for the fee you signed. | No |
 | **Starknet ledger** | A small Starknet contract where signed orders can be posted so any relayer can read them. | No |
-| **Web app (`/exchange`)** | Makes your key, signs orders in the browser, shows balances. | No |
+| **Web app (`/app`)** | Makes your key, signs orders in the browser, shows balances. | No |
 
 Money moves in only one place: the vault. Everything else carries instructions.
 
@@ -37,7 +37,7 @@ Limits to be honest about:
 ## 3. Feature flows (user view)
 
 ### 3.1 Create your account
-1. Open `/exchange`, press **Create account**.
+1. Open `/app`, press **Create account**.
 2. Turn off Wi-Fi and mobile data. The page is already loaded, so it keeps working. The button unlocks when the device is offline (a "continue online" link exists but is less safe).
 3. **Generate my words**, write all 24 on paper, then type the three random words the page asks for.
 4. Choose a passphrase (8+ characters). It encrypts the key in this browser.
@@ -97,7 +97,7 @@ Or `docker build -t nullpools-relayer . && docker run -d --restart unless-stoppe
 | Variable | Meaning |
 | --- | --- |
 | `RELAYER_PRIVATE_KEY` | The wallet key. It stays on your server and is never entered on a website. |
-| `CHAINS` | Comma list: `robinhood,ethereum,hyperevm,elysium,bnb,base,polygon`. |
+| `CHAINS` | Comma list of chain ids from `docs/CHAINS.md`, for example `base,ethereum,arbitrum,optimism`. All RPCs are public endpoints. |
 | `VAULT_ADDRESS` | The vault address (the same on every chain). |
 | `API_URL` | The order feed API. |
 | `POLL_SECONDS` | How often to look for orders (default 5). |
@@ -117,17 +117,18 @@ Or `docker build -t nullpools-relayer . && docker run -d --restart unless-stoppe
 - Read the logs. An order that keeps being skipped usually has a fee that is too small for current gas.
 - Risks: other relayers can race you for the same order on chains with a public mempool, and your IP address is visible to the RPC and the feed.
 
-## 5. Add and remove liquidity (**Planned, not built**)
+## 5. Markets and liquidity
 
-Today the app has no market creation, no add or remove liquidity and no fee claims. The design in `VAULT_PLAN.md` is:
+Any token pair can have one market per chain. A market is a constant-product pool (full range, like Uniswap v2) held inside the vault. There is no oracle: the price follows trades, and arbitrage keeps it near the real market where one exists.
 
-- **Create market:** a signed order through a factory contract, funded from the creator's vault balance, for a token pair priced by the real market.
-- **Add liquidity:** a signed order. The vault holds the Uniswap v4 position, and each account holds shares of it. Choose the pair, the price range and the two amounts, plus a minimum share count.
-- **Remove liquidity:** a signed order that burns shares and credits the two tokens back to the vault balance.
-- **Claim fees:** a signed order. Pool fees on Nullpools pools are planned as a 1% output fee split 50% creator, 30% liquidity providers, 20% treasury.
+- **Create market:** a signed order. You deposit both tokens from your vault balance and the ratio sets the starting price. The first creator earns 50% of that pool's swap fees. 1,000 shares are locked forever.
+- **Add liquidity:** a signed order. It takes both tokens at the pool's current ratio (at most the caps you sign) and gives you shares, with a minimum share count you sign.
+- **Remove liquidity:** a signed order that burns shares and credits both tokens back to your vault balance. The relayer fee is taken out of what you receive.
+- **Swap through a pool:** a signed order. The fee is 1% of the gross output: 50% to the creator, 20% to the treasury address fixed at deployment, 30% stays in the pool for liquidity providers.
+- **Claim fees:** the market creator moves unclaimed creator fees into their balance with a signed order. Anyone can send the treasury's fees to the treasury address.
 - Same rules as every other action: signed with ML-DSA, run by any relayer, each with its own transaction hash.
 
-What it needs first: new vault and factory code, tests against real Uniswap v4, an external audit, and the UI. LPs carry price risk; the vault does not.
+Risks: a market you create starts at the price you set, so a wrong price loses you money to traders. Liquidity providers carry price risk, the vault does not set prices, and tokens with transfer fees or rebasing are not supported.
 
 ## 6. Troubleshooting
 

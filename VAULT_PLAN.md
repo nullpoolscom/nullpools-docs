@@ -19,13 +19,13 @@ Scope of phase 1: **EVM chains only**. Solana is a later phase.
 | --- | --- |
 | Deposit any token | Permissionless. Anyone calls `deposit(token, amount, accountId)` from any wallet. Exact-transfer check (balance delta must equal `amount`). Native ETH supported. |
 | Withdraw | Signed order, pays to any address on the same chain. |
-| Swap | Signed order. Vault swaps through the Nullpools v4 pool or an external route, with measured balance deltas and a user `minOut`. 1% output fee on Nullpools pools (50% creator, 30% LPs, 20% treasury). |
-| Create market | Signed order through the Factory, seeded from the creator's vault balance. |
-| Add / remove LP | Signed order. Vault holds the v4 position, accounts hold shares. |
-| Claim fees | Creator, LP, and treasury claims by signed order. |
+| Swap | Signed order. Either an external route (aggregator) or a built-in Nullpools pool, with measured balance deltas and a user `minOut`. Pool swaps pay a 1% output fee (50% creator, 20% treasury, 30% stays for LPs). |
+| Create market | Signed order, seeded from the creator's vault balance. One constant-product pool per pair per chain, full range, price set by the first deposit. |
+| Add / remove LP | Signed order. Pools are accounting inside the vault, accounts hold shares. |
+| Claim fees | Creator claims by signed order. LPs earn through the pool (their share stays in reserves). Treasury fees go to an address fixed at deployment. |
 | Portfolio | UI reads vault balances per account id and shows a tx hash per action. |
 
-Pool prices follow the real market. The vault never sets a price. LPs carry price risk; the vault carries none.
+Pool prices follow trades and arbitrage, with no oracle. The vault never sets a price. LPs carry price risk; the vault carries none.
 
 ## 3. Relayers
 
@@ -64,7 +64,7 @@ LayerZero in the vault, everything under `starknet/`, `registerStarknetRecipient
 ## 8. Phases
 
 1. Vault core: deposit, withdraw, relayer fee, verifier interface. (this commit)
-2. Swap through external routes and the Nullpools pool; fee split.
-3. Create market, LP add/remove, claims.
+2. Swap through external routes and the Nullpools pool; fee split. (built)
+3. Create market, LP add/remove, claims. (built, covered by tests)
 4. Relayer node (CLI) and order feed API; relayer UI (browser mode started).
 5. Testnet on one L2, invariant and fuzz tests, audit, then chain-by-chain rollout.
