@@ -29,7 +29,7 @@ Pool prices follow the real market. The vault never sets a price. LPs carry pric
 
 ## 3. Relayers
 
-- Anyone may relay: fund an EOA with gas on a chain, submit `execute(order, signature)`.
+- Anyone may relay: fund an EOA with gas on a chain, submit `withdraw` / `swap` with the signed order. The first action of an account also carries the key blob.
 - The relayer fee is signed **inside the order** (`relayerFee`, in `feeToken`). The UI default is `max(0.1% of value, estimated gas cost + margin)`. The contract enforces a hard cap of 1% of the order's value and requires the fee to come out of the account's own balance.
 - A flat 0.1% does not work for small orders (ML-DSA verification is ~1.23M gas), which is why the fee is part of the signed order.
 - Users can always self-relay. This is the liveness guarantee, since no admin can fix a censoring relayer set.
@@ -38,9 +38,12 @@ Pool prices follow the real market. The vault never sets a price. LPs carry pric
 
 ## 4. ML-DSA
 
-- ML-DSA-44 (FIPS 204) first. Verifier is an immutable external contract (`IMLDSAVerifier`). Candidates: Fireblocks ML-DSA-44 verifier (~1.23M gas) or ZKNox ETHDILITHIUM (~8.09M gas). Check licenses before use.
+- ML-DSA-44 (FIPS 204), pure signatures with an empty context. The verifier is `fireblocks-labs/evm-ml-dsa-verifier` (MIT; its README says it is unaudited research code). It is vendored for tests under `evm/third_party/` and referenced by the vault as an immutable address.
+- **Account id = `keccak256(prepared key blob)`.** The blob is the 20,545-byte output of the verifier's `prepare.py` (ported to TypeScript in `web/apps/web/src/lib/mldsa/prepareKey.ts`, checked byte for byte against the Python reference). The blob is deployed once per account per chain as a data contract, by the vault, inside the user's first signed action (the relayer fronts the gas and is paid its signed fee). Nobody can register a blob under someone else's account id because the id is the blob's own hash.
+- Measured (hardhat EVM, Cancun, real signatures from `@noble/post-quantum`): first action including key registration ~5.80M gas; later actions ~1.33M gas (verification ~1.23M + vault logic). Signature calldata is 2,420 bytes; the key blob is sent only once.
+- Safety notes from the verifier's SAFETY.md: a degenerate key can allow forgeries for *that key's own account only*. Clients must derive keys from their own seed and never deposit into an account id handed to them by a third party. The web library refuses keys below the centred-lift floor.
 - EIP-8051 / EIP-8355 precompiles are drafts. They can only be adopted in a *new* vault version.
-- Orders carry `chainId`, `vault`, `nonce`, `deadline`. Nonces are per account, strictly increasing or bitmap.
+- Orders carry `chainId`, `vault`, `nonce`, `deadline`. Nonces are per account bitmaps.
 
 ## 5. Honest claims for the site
 
