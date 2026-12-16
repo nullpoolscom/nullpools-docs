@@ -4,7 +4,8 @@ Technical reference for the Nullpools market, routing, and shielded-settlement a
 
 ## Start here
 
-- [Protocol architecture](./ARCHITECTURE.md)
+- [User, relayer and liquidity guide](./GUIDE.md)
+- [Protocol architecture](./ARCHITECTURE.md) (describes an older design; see GUIDE.md and VAULT_PLAN.md for the current one)
 - [Release notes](./RELEASE_NOTES.md)
 
 ## System overview

@@ -1,0 +1,140 @@
+# Nullpools guide: accounts, ML-DSA, every feature, relayers and liquidity
+
+Plain-language reference for people using the exchange, running a relayer, or reading the design.
+Nothing here is live on mainnet yet. The contracts are unaudited. Items marked **Planned** are not built.
+
+## 1. The pieces
+
+| Piece | What it is | Holds funds? |
+| --- | --- | --- |
+| **Shadow account** | A post-quantum ML-DSA key made from your 24 recovery words. Its ID is your address inside the vault. | No (it is a key) |
+| **Vault** | One shared contract per EVM chain. No owner, no upgrade key, no pause. Keeps a balance per account and token. | Yes |
+| **Relayer** | Anyone running the relayer program. Sends your signed order to the vault and pays gas, in return for the fee you signed. | No |
+| **Starknet ledger** | A small Starknet contract where signed orders can be posted so any relayer can read them. | No |
+| **Web app (`/exchange`)** | Makes your key, signs orders in the browser, shows balances. | No |
+
+Money moves in only one place: the vault. Everything else carries instructions.
+
+## 2. ML-DSA in plain words
+
+ML-DSA (FIPS 204) is a signature scheme that is designed to stay safe against quantum computers. Nullpools uses the ML-DSA-44 size.
+
+1. **24 words → seed.** Your recovery words are a standard BIP39 phrase. They encode a 32-byte seed.
+2. **Seed → key pair.** The seed makes a private signing key and a public key (1,312 bytes). The private key never leaves your browser.
+3. **Public key → account ID.** The vault does not store your public key up front. Your account ID is the hash of a prepared form of it (a 20,545-byte blob). Nobody can claim someone else's ID, because the ID is the blob's own hash.
+4. **Signing.** To withdraw or swap, the browser signs a digest of the exact order with the private key. The signature is 2,420 bytes.
+5. **Checking.** The vault re-computes the digest from the order it receives and verifies the signature on chain with an ML-DSA verifier contract. If anything in the order was changed, the check fails.
+
+What is locked into each signature: chain, vault address, token, amount, destination (or swap route and minimum output), relayer fee, nonce and deadline. A relayer cannot redirect a withdrawal or raise its fee.
+
+Cost: the first action on a chain also registers your key, about 5.8M gas. Later actions are about 1.3M gas. That is why the fee is chosen by you and signed, not a flat percentage.
+
+Limits to be honest about:
+- The chain, the tokens and Uniswap stay classical. Balances in the vault are public. This is "ML-DSA-authorized pseudonymous accounts", not "untraceable" and not "quantum-proof funds".
+- The verifier is vendored research code that its authors call unaudited.
+- Token issuers with blacklists (such as USDC or USDT) can freeze the vault address.
+
+## 3. Feature flows (user view)
+
+### 3.1 Create your account
+1. Open `/exchange`, press **Create account**.
+2. Turn off Wi-Fi and mobile data. The page is already loaded, so it keeps working. The button unlocks when the device is offline (a "continue online" link exists but is less safe).
+3. **Generate my words**, write all 24 on paper, then type the three random words the page asks for.
+4. Choose a passphrase (8+ characters). It encrypts the key in this browser.
+5. Turn the internet back on. You now have an account ID.
+
+### 3.2 Unlock, lock, restore
+- Unlock with the passphrase. The account locks itself after 15 idle minutes.
+- New browser or lost data: **Restore from words**. The page shows the account ID the words produce before saving. Check it matches.
+- Lost words means lost funds. Nobody can recover them.
+
+### 3.3 Deposit (the only step that needs an EVM wallet)
+1. Unlock your account. The destination is the unlocked account's ID.
+2. Choose chain, token, amount. Connect a wallet, approve (ERC-20 only), deposit.
+3. The vault credits the account. The wallet has no rights over the balance afterwards.
+
+Plain transfers to the vault address do not work: native ETH is rejected and ERC-20 tokens would be stuck without credit. Always use the app or call `deposit(account, token, amount)`.
+
+### 3.4 Swap
+1. Choose sell and buy tokens and an amount. **Get quote** (valid about 25 seconds).
+2. Pick slippage (0.3%, 0.5%, 1%) and relayer fee (0.1%, 0.3%, 1% of the sold amount; the vault caps it at 1%).
+3. Pick how to send it: to the relayer feed, to the Starknet ledger (Starknet wallet and a little STRK), or execute it yourself (EVM wallet, your gas).
+4. The sidebar shows what you are signing. Press **Sign**.
+5. The vault swaps through the route you signed, measures what it received, rejects it below your minimum, and credits the result to your vault balance.
+
+### 3.5 Withdraw
+1. Token, amount, destination (any address) and fee.
+2. Review in the sidebar, **Sign**.
+3. The vault pays the destination. The relayer's fee is taken from your balance on top of the amount.
+
+### 3.6 Orders and cancel
+Orders expire after one hour. **Cancel on chain** (EVM wallet) or **Cancel on ledger** (Starknet wallet) burns the nonce so the order can never run.
+
+### 3.7 Self-relay
+If no relayer picks your order up, execute it yourself from your own wallet. Nobody can stop you from doing this.
+
+## 4. Running a relayer
+
+Anyone can. You earn the fee that users sign into their orders, minus gas. Fees are paid in the same transaction.
+
+**You need**
+- A machine that stays on 24/7 (Node 22, or Docker).
+- A **fresh wallet** used only for this. Put only gas money in it.
+- Native gas on every chain you serve.
+
+**Setup**
+```
+git clone https://github.com/nullpoolscom/nullpools-relayer && cd nullpools-relayer
+cp .env.example .env
+# fill RELAYER_PRIVATE_KEY, CHAINS, VAULT_ADDRESS, API_URL
+pnpm install
+set -a; . ./.env; set +a
+pnpm start
+```
+Or `docker build -t nullpools-relayer . && docker run -d --restart unless-stopped --env-file .env nullpools-relayer`.
+
+**Settings**
+| Variable | Meaning |
+| --- | --- |
+| `RELAYER_PRIVATE_KEY` | The wallet key. It stays on your server and is never entered on a website. |
+| `CHAINS` | Comma list: `robinhood,ethereum,hyperevm,elysium,bnb,base,polygon`. |
+| `VAULT_ADDRESS` | The vault address (the same on every chain). |
+| `API_URL` | The order feed API. |
+| `POLL_SECONDS` | How often to look for orders (default 5). |
+| `RPC_URL_<chainId>` | Use your own RPC for a chain (public RPCs are the default). |
+| `TOKEN_MIN_FEE` | JSON of ERC-20 fee tokens you accept and the smallest fee, for example `{"0xToken":"50000"}`. |
+| `LEDGER_ADDRESS`, `STARKNET_RPC_URL`, `LEDGER_LOOKBACK_BLOCKS` | Optional. Also read orders from the Starknet ledger (read only, no Starknet wallet needed). |
+
+**What the relayer does with each order**
+1. Skips orders that are expired, reserved for another relayer, already executed, or cancelled.
+2. Verifies the ML-DSA signature itself when it reads from the ledger.
+3. Simulates the transaction. Skips it if it would fail.
+4. Sends it only if the fee is at least 110% of the gas cost (native fee) or the fee token is in `TOKEN_MIN_FEE`.
+
+**Rules of thumb**
+- It never signs for users, never holds user funds, and cannot change an order.
+- If your gas runs out on a chain, it stops serving that chain. Top it up.
+- Read the logs. An order that keeps being skipped usually has a fee that is too small for current gas.
+- Risks: other relayers can race you for the same order on chains with a public mempool, and your IP address is visible to the RPC and the feed.
+
+## 5. Add and remove liquidity (**Planned, not built**)
+
+Today the app has no market creation, no add or remove liquidity and no fee claims. The design in `VAULT_PLAN.md` is:
+
+- **Create market:** a signed order through a factory contract, funded from the creator's vault balance, for a token pair priced by the real market.
+- **Add liquidity:** a signed order. The vault holds the Uniswap v4 position, and each account holds shares of it. Choose the pair, the price range and the two amounts, plus a minimum share count.
+- **Remove liquidity:** a signed order that burns shares and credits the two tokens back to the vault balance.
+- **Claim fees:** a signed order. Pool fees on Nullpools pools are planned as a 1% output fee split 50% creator, 30% liquidity providers, 20% treasury.
+- Same rules as every other action: signed with ML-DSA, run by any relayer, each with its own transaction hash.
+
+What it needs first: new vault and factory code, tests against real Uniswap v4, an external audit, and the UI. LPs carry price risk; the vault does not.
+
+## 6. Troubleshooting
+
+| Problem | Likely cause |
+| --- | --- |
+| "Create or unlock your account first" | The deposit goes to the unlocked account. Unlock it. |
+| Order never executes | No relayer is running, or the fee is too small for the gas. Raise the fee or execute it yourself. |
+| Quote expired | Quotes last about 25 seconds. Ask again. |
+| Balances say offline | The device is offline. They load again after reconnecting. |
+| Restore shows a different ID | A word was mistyped. Do not save it. Retype it. |
