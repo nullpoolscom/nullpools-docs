@@ -48,3 +48,12 @@ Open question: whether the ledger verifies the ML-DSA signature on Starknet or o
 
 - Balances in the vault are public. Hiding them is a separate design (STRK20), not part of this one.
 - Cairo cannot be compiled or tested in the current build environment, so the ledger contract needs testing on the maintainers' side.
+
+
+## Implementation status (2026-12-16)
+
+- Cairo contract `starknet-ledger/`: written, **not compiled and not tested yet**. Run `scarb build && snforge test` before any deployment.
+- Event format and the web codec (`web/.../lib/starknet/ledgerCodec.ts`) are tested in TypeScript (8 tests, including max-size orders).
+- Relayer reads the ledger over a public Starknet RPC (`LEDGER_ADDRESS`, `STARKNET_RPC_URL`, `LEDGER_LOOKBACK_BLOCKS`), verifies every ML-DSA signature itself and drops forged or altered orders and cancels (10 relayer tests).
+- Exchange can post `submit_order` / `cancel_order` with a Starknet wallet when `VITE_LEDGER_ADDRESS` is set, and falls back to the HTTP relayer feed.
+- Not implemented: `report_execution` from the relayer back to the ledger. Status shown to users comes from the vault.
