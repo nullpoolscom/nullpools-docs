@@ -1,0 +1,67 @@
+# Nullpools Shared Vault + ML-DSA — Final Plan (draft for review)
+
+Status: DRAFT. Lives only in the private monorepo. Contracts are written but **not compiled or tested** in the authoring sandbox (`forge` is blocked there). Run `forge build && forge test` locally/CI before relying on anything here. Not audited. Do not deploy to mainnet before an audit.
+
+Scope of phase 1: **EVM chains only**. Solana is a later phase.
+
+## 1. Model
+
+- One **shared vault per EVM chain**. Same bytecode on every chain, same address via CREATE2.
+- **Accounts** are identified by `keccak256(mldsaPublicKey)`. One seed in the browser yields the same account id on every chain. Balances are per chain.
+- Every user action is a **signed order** (ML-DSA) executed by any **relayer** in one vault transaction, so each action has its own explorer hash.
+- The vault is **ownerless and non-upgradeable**: no owner, no proxy, no pause, no admin setter. Configuration is immutable and fixed at deployment.
+- No cross-chain value movement. No LayerZero. No Starknet. Pairs live on one chain.
+- Invariant: for every asset, `sum(account balances) + protocol-held fees == vault token balance` (modulo exact-transfer checks that reject fee-on-transfer tokens).
+
+## 2. Features
+
+| Feature | How |
+| --- | --- |
+| Deposit any token | Permissionless. Anyone calls `deposit(token, amount, accountId)` from any wallet. Exact-transfer check (balance delta must equal `amount`). Native ETH supported. |
+| Withdraw | Signed order, pays to any address on the same chain. |
+| Swap | Signed order. Vault swaps through the Nullpools v4 pool or an external route, with measured balance deltas and a user `minOut`. 1% output fee on Nullpools pools (50% creator, 30% LPs, 20% treasury). |
+| Create market | Signed order through the Factory, seeded from the creator's vault balance. |
+| Add / remove LP | Signed order. Vault holds the v4 position, accounts hold shares. |
+| Claim fees | Creator, LP, and treasury claims by signed order. |
+| Portfolio | UI reads vault balances per account id and shows a tx hash per action. |
+
+Pool prices follow the real market. The vault never sets a price. LPs carry price risk; the vault carries none.
+
+## 3. Relayers
+
+- Anyone may relay: fund an EOA with gas on a chain, submit `execute(order, signature)`.
+- The relayer fee is signed **inside the order** (`relayerFee`, in `feeToken`). The UI default is `max(0.1% of value, estimated gas cost + margin)`. The contract enforces a hard cap of 1% of the order's value and requires the fee to come out of the account's own balance.
+- A flat 0.1% does not work for small orders (ML-DSA verification is ~1.23M gas), which is why the fee is part of the signed order.
+- Users can always self-relay. This is the liveness guarantee, since no admin can fix a censoring relayer set.
+- Known risks: fee front-running on chains with a public mempool (optional `relayer` field in the order, 0 = anyone); relayers see the user's IP (mitigate with multiple relayers / proxies).
+- Web UI (`/relayer`): create a local relayer key, pick chains via a checklist, a chain can only be enabled when the relayer address holds at least the minimum gas balance on that chain.
+
+## 4. ML-DSA
+
+- ML-DSA-44 (FIPS 204) first. Verifier is an immutable external contract (`IMLDSAVerifier`). Candidates: Fireblocks ML-DSA-44 verifier (~1.23M gas) or ZKNox ETHDILITHIUM (~8.09M gas). Check licenses before use.
+- EIP-8051 / EIP-8355 precompiles are drafts. They can only be adopted in a *new* vault version.
+- Orders carry `chainId`, `vault`, `nonce`, `deadline`. Nonces are per account, strictly increasing or bitmap.
+
+## 5. Honest claims for the site
+
+Allowed: "pseudonymous accounts", "ML-DSA-authorized accounts", "vault with no owner and no upgrade".
+Not allowed: "untraceable", "quantum-proof funds". The chain, token contracts and Uniswap stay classical. Privacy depends on the anonymity set (amount and timing correlation).
+
+## 6. Ownerless trade-offs
+
+- Bugs cannot be fixed in place. Mitigations: audits, invariant tests, per-asset deposit caps by formula in code, withdrawal rate limits, bug bounty.
+- No pause. A bug in a verifier or vault cannot be stopped by anyone.
+- Upgrades happen only by deploying a new vault version; users opt in by signing a migration order.
+- Issuers with blacklists (USDC, USDT) can freeze the vault address, which affects every depositor of that token. Show this risk in the UI.
+
+## 7. Removed from the old design
+
+LayerZero in the vault, everything under `starknet/`, `registerStarknetRecipient`, Shield/Unshield/STRK20 panels in the web app, server-side custodial Stark keys in the API, and the NetworkGate.
+
+## 8. Phases
+
+1. Vault core: deposit, withdraw, relayer fee, verifier interface. (this commit)
+2. Swap through external routes and the Nullpools pool; fee split.
+3. Create market, LP add/remove, claims.
+4. Relayer node (CLI) and order feed API; relayer UI (browser mode started).
+5. Testnet on one L2, invariant and fuzz tests, audit, then chain-by-chain rollout.
