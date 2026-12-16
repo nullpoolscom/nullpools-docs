@@ -1,134 +1,33 @@
-# Nullpools Protocol Architecture
+# Architecture
 
-Privacy pools for any compatible token pair. Powered by Starknet shielded accounts, EVM and Solana connectivity, programmable execution, community liquidity, and cross-source routing.
+## Parts
 
-## Network and account layers
+| Part | Role |
+| --- | --- |
+| Web app | Creates the account, signs orders in the browser, shows balances and markets. |
+| Vault (`evm/src/vault/NullpoolsVault.sol`) | Holds all funds on one chain. Verifies ML-DSA-44 signatures on-chain. No owner, proxy or pause. |
+| DepositForwarder | A CREATE2 address per account and token that sweeps received funds into the vault. |
+| Relayers | Submit signed orders and pay gas. Paid by the fee inside each order, capped at 1%. |
+| Starknet ledger | Optional public mailbox for signed orders. Holds no funds. |
+| API | Quotes for the private route; keeps the exchange API key on the server. |
 
-| Layer | Networks and components |
-|---|---|
-| EVM | Robinhood Chain · Ethereum · Base · BNB Chain |
-| Solana liquidity | [Meteora DLMM](https://docs.meteora.ag/) · [Orca Whirlpools](https://docs.orca.so/) · [Raydium AMM/CLMM](https://docs.raydium.io/) |
-| Privacy accounts | Starknet Shadow Accounts · STRK20 |
-| Programmable liquidity | Uniswap v4 Pools · Uniswap v4 Hooks · Meteora DLMM · Orca Whirlpools · Raydium AMM/CLMM |
-| EVM routes | KyberSwap · Matcha |
-| Cross-chain messaging | LayerZero V2 |
+## Flow
 
-## System architecture
+1. The user derives an ML-DSA-44 key from recovery words. The account id is `keccak256` of the 20,545-byte key blob.
+2. Funds enter the vault by `deposit`, by transfer to a forwarder address, or through the private route.
+3. The user signs an order (withdraw, swap, create market, add or remove liquidity, claim fees, cancel).
+4. The order reaches a relayer through the feed, the ledger, or the user's own wallet.
+5. The relayer calls the vault. The vault checks signature, nonce, deadline and fee cap, then moves balances.
 
-```mermaid
-flowchart TB
-    Wallets["EVM and Solana wallets"] --> Web["Nullpools web client"]
-    Web --> Markets["Market registry and pool creation"]
-    Markets --> V4["Uniswap v4 PoolManager"]
-    V4 <--> Hook["Programmable Uniswap v4 Hook"]
-    LPs["Independent liquidity positions"] --> V4
-    Web --> Router["Cross-source route aggregator"]
-    Router --> Pools["Nullpools Pools"]
-    Router --> Kyber["KyberSwap"]
-    Router --> Matcha["Matcha"]
-    Router --> Meteora["Meteora DLMM"]
-    Router --> Orca["Orca Whirlpools"]
-    Router --> Raydium["Raydium AMM / CLMM"]
-    Pools --> Execute["Route selection and execution"]
-    Kyber --> Execute
-    Matcha --> Execute
-    Meteora --> Execute
-    Orca --> Execute
-    Raydium --> Execute
-    Execute --> Vault["EVM vault"]
-    Vault --> LZ["LayerZero V2"]
-    LZ --> OApp["Starknet OApp"]
-    OApp --> NullToken["Backed NullToken"]
-    NullToken --> STRK20["STRK20"]
-    STRK20 --> Shadow["Starknet Shadow Account"]
-```
+## Fees
 
-## Market creation and liquidity
+Pool swaps pay 1% of the gross output: 50% to the pool creator, 30% to liquidity providers, 20% to the treasury. The treasury address is immutable.
 
-```mermaid
-sequenceDiagram
-    actor Creator
-    actor LP as Liquidity provider
-    participant App as Nullpools app
-    participant Factory as Pool factory
-    participant Registry as Market registry
-    participant V4 as Uniswap v4
-    participant Hook as Programmable Hook
+## Trust assumptions
 
-    Creator->>App: Choose compatible token pair
-    App->>Factory: Create pool with parameters
-    Factory->>Registry: Register pool identity and configuration
-    Factory->>V4: Initialize pool
-    V4->>Hook: Attach pool execution logic
-    LP->>App: Select pool and liquidity position
-    App->>V4: Add liquidity
-    V4-->>Registry: Update pool liquidity state
-    Registry-->>App: Return market and position data
-```
-
-## Route comparison and execution
-
-```mermaid
-flowchart LR
-    Trade["Pair, amount, and execution preferences"] --> Quotes["Collect route quotes"]
-    Quotes --> A["Nullpools Pools"]
-    Quotes --> B["KyberSwap"]
-    Quotes --> C["Matcha"]
-    Quotes --> D["Meteora DLMM"]
-    Quotes --> E["Orca Whirlpools"]
-    Quotes --> F["Raydium AMM / CLMM"]
-    A --> Compare["Compare expected output, fees, price impact, and requirements"]
-    B --> Compare
-    C --> Compare
-    D --> Compare
-    E --> Compare
-    F --> Compare
-    Compare --> Select["Select an executable route"]
-    Select --> Approve["Wallet approval"]
-    Approve --> Submit["Submit route transaction"]
-    Submit --> Result["Transaction result"]
-```
-
-## Shielded settlement and account mapping
-
-```mermaid
-sequenceDiagram
-    actor User
-    participant EVM as EVM wallet and vault
-    participant LZ as LayerZero V2
-    participant OApp as Starknet OApp
-    participant Token as Backed NullToken
-    participant STRK20 as STRK20 privacy pool
-    participant Shadow as Starknet Shadow Account
-
-    User->>EVM: Map wallet to Shadow Account
-    User->>EVM: Authorize a deposit or selected route
-    EVM->>LZ: Send authenticated settlement message
-    LZ->>OApp: Deliver message
-    OApp->>OApp: Check peer, asset, recipient, and replay state
-    OApp->>Token: Create backed token representation
-    User->>STRK20: Authorize screened private-note credit
-    Token->>STRK20: Deposit backed representation
-    STRK20->>Shadow: Credit private note
-    Shadow-->>User: Update shielded account view
-```
-
-## Privacy and security components
-
-- **Shadow account mapping:** an EVM wallet maps to a distinct Starknet privacy account.
-- **Private notes:** STRK20 tracks shielded value with commitments, proofs, and nullifiers.
-- **Backed representations:** public NullTokens map to configured assets and redemption rules.
-- **Authenticated messaging:** LayerZero V2 transports cross-chain operations between configured peers.
-- **Public routing:** Uniswap v4, KyberSwap, and Matcha execute against public transaction and pool state.
-- **Quantum-resistant research:** long-term work explores post-quantum signatures and identity design.
-
-The `nullpools-zk-research` repository contains earlier Circom circuit research. STRK20 and Starknet Shadow Accounts define the shielded-account architecture documented here.
-
-## Related repositories
-
-- [Web application](../web)
-- [API service](../api): RPC proxy (public RPCs; Solana uses Helius), swap quotes, asset registration, privacy accounts and the STRK20 credit worker
-- [API client contracts](../api-client)
-- [EVM contracts](../evm)
-- [Starknet contracts](../starknet)
-- [ZK research](../zk-research)
+- The vault code is immutable and unaudited by a third party.
+- A third-party Solidity verifier checks ML-DSA signatures.
+- Relayers can censor but cannot alter or redirect an order.
+- Token issuers can freeze balances held by the vault.
+- The private route relies on a third-party exchange.
+- Deposits, withdrawals, balances and events are public on-chain.

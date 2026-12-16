@@ -1,33 +1,17 @@
-# Nullpools Documentation
+# Nullpools documentation
 
-Technical reference for the Nullpools market, routing, and shielded-settlement architecture.
+Nullpools is a set of shadow swap pools on EVM chains. Accounts are ML-DSA (FIPS 204) keys. One shared, ownerless vault per chain holds the funds. Permissionless relayers submit signed orders. A Starknet ledger is an optional public mailbox for those orders.
 
-## Start here
+The user-facing documentation lives in the web app at `/docs`. This folder holds the technical notes.
 
-- [User, relayer and liquidity guide](./GUIDE.md)
-- [Protocol architecture](./ARCHITECTURE.md) (describes an older design; see GUIDE.md and VAULT_PLAN.md for the current one)
-- [Release notes](./RELEASE_NOTES.md)
+| File | Contents |
+| --- | --- |
+| [GUIDE.md](GUIDE.md) | Using the app |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Components and trust assumptions |
+| [VAULT_PLAN.md](VAULT_PLAN.md) | Design notes for the vault |
+| [STARKNET_LEDGER.md](STARKNET_LEDGER.md) | The Cairo ledger |
+| [CHAINS.md](CHAINS.md) | Supported chains |
+| [GO_LIVE.md](GO_LIVE.md) | Checklist before real funds |
+| [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
 
-## System overview
-
-```mermaid
-flowchart LR
-    Client[Web client] --> Market[Market registry and programmable pools]
-    Market --> Router[Route selection]
-    Router --> EVM[EVM vault and execution]
-    EVM --> Messaging[Authenticated LayerZero V2 messages]
-    Messaging --> OApp[Starknet OApp]
-    OApp --> NullToken[Backed NullToken representation]
-    NullToken --> Shield[Wallet-authorized STRK20 credit]
-```
-
-Public token representations, message delivery, and private-note confirmation are distinct states. Only a confirmed STRK20 note represents shielded funds.
-
-## Connected networks and components
-
-- EVM connectivity: Robinhood Chain, Ethereum, Base, and BNB Chain.
-- Solana liquidity through Meteora DLMM, Orca Whirlpools, and Raydium AMM/CLMM.
-- Starknet Shadow Accounts, STRK20 private notes, proofs, and nullifiers.
-- LayerZero V2 messaging and backed token representation.
-- Uniswap v4 Hooks, programmable markets, community liquidity, and cross-source routing.
-- Quantum-resistant cryptography as a long-term research direction.
+The contracts are not audited by a third party and are not on mainnet yet.
