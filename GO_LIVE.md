@@ -48,7 +48,6 @@ Do these on mainnet with amounts you can afford to lose.
 Rotate or revoke everything that was ever pasted into a chat, an issue or a log:
 
 - [ ] GitHub tokens (classic and fine-grained).
-- [ ] Railway token.
 - [ ] SimpleSwap API key and the ChangeNOW key. Create a new SimpleSwap key and set it only on the API server.
 - [ ] Any private key used for a test deployment.
 
