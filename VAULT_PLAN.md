@@ -34,7 +34,7 @@ Pool prices follow trades and arbitrage, with no oracle. The vault never sets a 
 - A flat percentage does not work for very small orders (ML-DSA verification is ~1.23M gas), which is why the fee is part of the signed order.
 - Users can always self-relay. This is the liveness guarantee, since no admin can fix a censoring relayer set.
 - Known risks: fee front-running on chains with a public mempool (optional `relayer` field in the order, 0 = anyone); relayers see the user's IP (mitigate with multiple relayers / proxies).
-- Web UI (`/app`, Network section): create a local relayer key, pick chains via a checklist, a chain can only be enabled when the relayer address holds at least the minimum gas balance on that chain.
+- Web UI (`/app`, Feed section): anyone can execute a posted order from their own wallet. The page dry-runs it, shows the real gas, and pays the signed fee to that wallet. Running the relayer bot (`nullpools-relayer`) is the automated version of the same thing.
 
 ## 4. ML-DSA
 

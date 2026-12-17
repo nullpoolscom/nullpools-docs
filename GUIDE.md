@@ -77,7 +77,9 @@ If no relayer picks your order up, execute it yourself from your own wallet. Nob
 
 Anyone can. You earn the fee that users sign into their orders, minus gas. Fees are paid in the same transaction.
 
-**You need**
+There are two ways. **By hand:** open the Feed in the app, connect a wallet with gas on that chain and press Execute on an order that pays more than its gas. The page dry-runs it first and shows the real gas, and nothing is sent if another relayer got there first. No server and no setup file. **With the bot:** the program below, which does the same on its own, around the clock.
+
+**You need for the bot**
 - A machine that stays on 24/7 (Node 22, or Docker).
 - A **fresh wallet** used only for this. Put only gas money in it.
 - Native gas on every chain you serve.
