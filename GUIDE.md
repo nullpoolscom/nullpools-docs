@@ -1,7 +1,7 @@
 # Nullpools guide: accounts, ML-DSA, every feature, relayers and liquidity
 
 Plain-language reference for people using the exchange, running a relayer, or reading the design.
-Live on Robinhood Chain (vault) and Starknet mainnet (ledger). *contract not audited yet, try with small amounts first*
+Live on Robinhood Chain and BNB Chain (vault) and Starknet mainnet (ledger). *contract not audited yet, try with small amounts first*
 
 ## 1. The pieces
 
@@ -48,12 +48,20 @@ Limits to be honest about:
 - New browser or lost data: **Restore from words**. The page shows the account ID the words produce before saving. Check it matches.
 - Lost words means lost funds. Nobody can recover them.
 
-### 3.3 Deposit (the only step that needs an EVM wallet)
+### 3.3 Deposit
+There are two ways to fund an account. Pick by what you want to hide.
+
+**Direct deposit.** The simplest path, and the only step that needs an EVM wallet. The `Deposited` event records your wallet next to your account, so the two are linked on-chain.
 1. Unlock your account. The destination is the unlocked account's ID.
 2. Choose chain, token, amount. Connect a wallet, approve (ERC-20 only), deposit.
 3. The vault credits the account. The wallet has no rights over the balance afterwards.
 
-Plain transfers to the vault address do not work: native ETH is rejected and ERC-20 tokens would be stuck without credit. Always use the app or call `deposit(account, token, amount)`.
+**Private route.** Funds go through an exchange route and arrive from a one-time wallet derived from your account seed, so nothing on-chain links your account to your wallet.
+1. Open the private route in the app and choose the asset and amount. The app shows the quote first.
+2. Send the asset to the exchange deposit address the app gives you.
+3. The route pays out to the one-time wallet and the app sweeps it into the vault, crediting your account. You can leave and resume; if something fails, use Recover funds.
+
+An exchange sees the amounts and addresses it handles, and it charges its own fees, so a private deposit costs more and takes minutes. Plain transfers to the vault address do not work: native ETH is rejected and ERC-20 tokens would be stuck without credit. Always use the app or call `deposit(account, token, amount)`.
 
 ### 3.4 Swap
 1. Choose sell and buy tokens and an amount. **Get quote** (valid about 25 seconds).

@@ -10,7 +10,7 @@ Scope of phase 1: **EVM chains only**. Solana is a later phase.
 - **Accounts** are identified by `keccak256(mldsaPublicKey)`. One seed in the browser yields the same account id on every chain. Balances are per chain.
 - Every user action is a **signed order** (ML-DSA) executed by any **relayer** in one vault transaction, so each action has its own explorer hash.
 - The vault is **ownerless and non-upgradeable**: no owner, no proxy, no pause, no admin setter. Configuration is immutable and fixed at deployment.
-- No cross-chain value movement. No LayerZero. No Starknet. Pairs live on one chain.
+- No cross-chain value movement and no cross-chain messaging in the vault. Pairs live on one chain. (The optional Starknet ledger only carries signed orders.)
 - Invariant: for every asset, `sum(account balances) + protocol-held fees == vault token balance` (modulo exact-transfer checks that reject fee-on-transfer tokens).
 
 ## 2. Features
@@ -59,7 +59,7 @@ Not allowed: "untraceable", "quantum-proof funds". The chain, token contracts an
 
 ## 7. Removed from the old design
 
-LayerZero in the vault, everything under `starknet/`, `registerStarknetRecipient`, Shield/Unshield/STRK20 panels in the web app, server-side custodial Stark keys in the API, and the NetworkGate.
+Cross-chain messaging in the vault, everything under `starknet/`, `registerStarknetRecipient`, Shield/Unshield/STRK20 panels in the web app, server-side custodial Stark keys in the API, and the NetworkGate.
 
 ## 8. Phases
 

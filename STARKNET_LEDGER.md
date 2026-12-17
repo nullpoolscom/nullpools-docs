@@ -25,7 +25,7 @@ user ──signs (ML-DSA)──▶ Starknet ledger ──events──▶ relayer
 - The vault never reads Starknet state. It checks the ML-DSA signature on the order, the chain, the vault address, the nonce, the deadline and the fee cap itself. A forged or altered order fails on chain.
 - Starknet only carries the message. If the ledger were wrong or offline, funds are still safe, and a user can sign an order and execute it directly on the vault.
 - Status on the ledger ("executed") is reported by relayers and is informational. The truth is `nonceUsed` on the vault.
-- No LayerZero and no bridge: nothing crosses chains.
+- No bridge and no cross-chain messaging: nothing crosses chains.
 
 ## Ledger contract (Cairo), planned surface
 
@@ -46,8 +46,8 @@ Open question: whether the ledger verifies the ML-DSA signature on Starknet or o
 
 ## Limits
 
-- Balances in the vault are public. Hiding them is a separate design (STRK20), not part of this one.
-- Cairo cannot be compiled or tested in the current build environment, so the ledger contract needs testing on the maintainers' side.
+- Balances in the vault are public. A direct deposit links your wallet to your account on-chain; the private route avoids that link by paying in from a one-time wallet. Neither is part of the ledger.
+- The contract builds with Scarb 2.14.0 and passes its 12 Starknet Foundry tests in CI. It is deployed on Starknet mainnet and its source is verified on Voyager.
 
 
 ## Implementation status (2026-12-16)

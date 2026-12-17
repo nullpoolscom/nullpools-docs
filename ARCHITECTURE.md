@@ -9,7 +9,7 @@
 | DepositForwarder | A CREATE2 address per account and token that sweeps received funds into the vault. |
 | Relayers | Submit signed orders and pay gas. Paid by the fee inside each order, capped at 1%. |
 | Starknet ledger | Optional public mailbox for signed orders. Holds no funds. |
-| API | Quotes for the private route; keeps the exchange API key on the server. |
+| API | Public data and proxies only, no accounts or keys: the signed-order feed, the market index, the relayer list, swap quotes, and the private route (keeps the exchange API key on the server). |
 
 ## Flow
 

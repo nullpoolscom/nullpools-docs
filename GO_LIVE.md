@@ -25,11 +25,11 @@ Work through this top to bottom before real money touches the vault. Items marke
 | API | `VAULT_ADDRESS` | same vault address |
 | API | `SIMPLESWAP_API_KEY` | a **new** key (see section 6) |
 
-- [ ] Public RPC endpoints everywhere. Only Solana uses a keyed provider.
+- [ ] Public RPC endpoints everywhere. No chain needs a keyed provider.
 
 ## 4. Run
 
-- [ ] **Relayers (you).** Run at least one relayer per live chain with its own funded key. Keep each key separate from every other key you own. Watch balances: a relayer that runs out of gas stops submitting.
+- [ ] **Relayers (optional, you).** There is no default relayer: anyone can execute an order from the Feed with their own wallet, so the system works without a bot. If you run a relayer bot, give it its own funded key per live chain and keep that key separate from every other key you own. Watch balances: a bot that runs out of gas stops submitting.
 - [ ] **Web and API.** Deploy from the private monorepo. Check the health endpoint and open the app on each chain.
 
 ## 5. Test with small amounts

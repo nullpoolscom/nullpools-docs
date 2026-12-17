@@ -1,6 +1,6 @@
 # Nullpools documentation
 
-Nullpools is a set of shadow swap pools on EVM chains. Accounts are ML-DSA (FIPS 204) keys. One shared, ownerless vault per chain holds the funds. Permissionless relayers submit signed orders. A Starknet ledger is an optional public mailbox for those orders.
+Nullpools is a set of shadow swap pools on EVM chains, and it is post-quantum first. Accounts are ML-DSA (FIPS 204) keys made from 24 recovery words and kept encrypted in the browser, not wallets. An account is funded by a direct deposit (your wallet is linked to it on-chain) or by the private route (funds arrive from a one-time wallet, so nothing links the account to your wallet). One shared, ownerless vault per chain holds the funds. Permissionless relayers submit signed orders. A Starknet ledger is an optional public mailbox for those orders.
 
 The user-facing documentation lives in the web app at `/docs`. This folder holds the technical notes.
 
@@ -9,6 +9,7 @@ The user-facing documentation lives in the web app at `/docs`. This folder holds
 | [GUIDE.md](GUIDE.md) | Using the app |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Components and trust assumptions |
 | [VAULT_PLAN.md](VAULT_PLAN.md) | Design notes for the vault |
+| [VAULT_V2.md](VAULT_V2.md) | Vault v2: changes, addresses and status |
 | [STARKNET_LEDGER.md](STARKNET_LEDGER.md) | The Cairo ledger |
 | [CHAINS.md](CHAINS.md) | Supported chains |
 | [GO_LIVE.md](GO_LIVE.md) | Checklist before real funds |

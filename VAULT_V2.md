@@ -29,6 +29,7 @@ Changing a contract is cheapest now, before the audit and before real liquidity 
   - Keccak helper `0x16587b95220e5A25471884095260321a5fcA6C05`
   - Treasury `0x5069d3E8141FAaBb2A942Bd369FE6d3a0846B938`
   - First transaction in block 139967586.
+- Also live on BNB Chain (56) as of 2026-12-18, with the same vault, verifier and helper addresses.
 - Other chains get the same addresses through the app's activation file (`public/activation.json`) or `deploy.mjs deploy` with the same salt label.
 - Vault v1 (`0x5Bb8…64c9`) was never used: balance 0, no tokens and no events at the time of retirement. The app points at v2 only.
 - Both vaults are unaudited.
