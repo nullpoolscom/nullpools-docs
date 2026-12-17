@@ -1,6 +1,6 @@
 # Supported chains
 
-40 EVM chains are listed. Every one uses a **public RPC endpoint only** (no API keys). The list lives in `evm/chains/chains.json` and is built by `evm/chains/build.py` from the public ethereum-lists/chains registry; the web app and the relayer each carry a copy of that file.
+39 EVM chains are listed. Every one uses a **public RPC endpoint only** (no API keys). The list lives in `evm/chains/chains.json` and is built by `evm/chains/build.py` from the public ethereum-lists/chains registry; the web app and the relayer each carry a copy of that file.
 
 ## What a chain needs
 
@@ -29,7 +29,6 @@ This was read from documentation in December 2026. It was not tested against liv
 | Optimism | 10 | ETH | yes | confirmed |
 | Linea | 59144 | ETH | yes | confirmed |
 | Scroll | 534352 | ETH | yes | confirmed |
-| Blast | 81457 | ETH | yes | confirmed |
 | Mantle | 5000 | MNT | yes | expected |
 | Mode | 34443 | ETH | yes | confirmed |
 | Zora | 7777777 | ETH | yes | confirmed |
