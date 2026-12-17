@@ -30,7 +30,7 @@ Pool prices follow trades and arbitrage, with no oracle. The vault never sets a 
 ## 3. Relayers
 
 - Anyone may relay: fund an EOA with gas on a chain, submit `withdraw` / `swap` with the signed order. The first action of an account also carries the key blob.
-- The relayer fee is signed **inside the order** (`relayerFee`, in `feeToken`). The app signs a fixed 0.25% of the order value. The contract enforces a hard cap of 1% of the order's value and requires the fee to come out of the account's own balance.
+- The relayer fee is signed **inside the order** (`relayerFee`, in `feeToken`). The app signs the network gas of the order with a 20% margin plus 0.2% of the order value (a flat 0.25% for a token with no market price). The contract enforces a hard cap of 1% of the order's value and requires the fee to come out of the account's own balance.
 - A flat percentage does not work for very small orders (ML-DSA verification is ~1.23M gas), which is why the fee is part of the signed order.
 - Users can always self-relay. This is the liveness guarantee, since no admin can fix a censoring relayer set.
 - Known risks: fee front-running on chains with a public mempool (optional `relayer` field in the order, 0 = anyone); relayers see the user's IP (mitigate with multiple relayers / proxies).

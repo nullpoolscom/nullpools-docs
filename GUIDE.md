@@ -57,7 +57,7 @@ Plain transfers to the vault address do not work: native ETH is rejected and ERC
 
 ### 3.4 Swap
 1. Choose sell and buy tokens and an amount. **Get quote** (valid about 25 seconds).
-2. Pick slippage (0.3%, 0.5%, 1%). The relayer fee is a fixed 0.25% of the sold amount, signed into your order; the vault never accepts more than 1%.
+2. Pick slippage (0.3%, 0.5%, 1%). The relayer fee is the network gas of the order with a 20% margin plus 0.2% of the sold amount (a flat 0.25% for a token with no market price), signed into your order; the vault never accepts more than 1%.
 3. Pick how to send it: to the relayer feed, to the Starknet ledger (Starknet wallet and a little STRK), or execute it yourself (EVM wallet, your gas).
 4. The sidebar shows what you are signing. Press **Sign**.
 5. The vault swaps through the route you signed, measures what it received, rejects it below your minimum, and credits the result to your vault balance.
