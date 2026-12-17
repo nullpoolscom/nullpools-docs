@@ -102,14 +102,15 @@ Or `docker build -t nullpools-relayer . && docker run -d --restart unless-stoppe
 | `API_URL` | The order feed API. |
 | `POLL_SECONDS` | How often to look for orders (default 5). |
 | `RPC_URL_<chainId>` | Use your own RPC for a chain (public RPCs are the default). |
-| `TOKEN_MIN_FEE` | JSON of ERC-20 fee tokens you accept and the smallest fee, for example `{"0xToken":"50000"}`. |
+| `TOKEN_MIN_FEE` | Optional. JSON of a fixed smallest fee per ERC-20, for example `{"0xToken":"50000"}`, instead of market pricing. |
+| `ACCEPT_UNPRICED_TOKENS` | Optional. `1` also takes orders paid in a token with no market price. You carry the gas risk. |
 | `LEDGER_ADDRESS`, `STARKNET_RPC_URL`, `LEDGER_LOOKBACK_BLOCKS` | Optional. Also read orders from the Starknet ledger (read only, no Starknet wallet needed). |
 
 **What the relayer does with each order**
 1. Skips orders that are expired, reserved for another relayer, already executed, or cancelled.
 2. Verifies the ML-DSA signature itself when it reads from the ledger.
 3. Simulates the transaction. Skips it if it would fail.
-4. Sends it only if the fee is at least 110% of the gas cost (native fee) or the fee token is in `TOKEN_MIN_FEE`.
+4. Sends it only if the fee covers the gas cost (estimate plus 20%). An ERC-20 fee is priced from DexScreener and GeckoTerminal; a token with no market price is skipped unless `ACCEPT_UNPRICED_TOKENS=1`, and a price service that does not answer only delays the order to the next poll.
 
 **Rules of thumb**
 - It never signs for users, never holds user funds, and cannot change an order.
