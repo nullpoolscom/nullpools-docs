@@ -1,6 +1,6 @@
 # Supported chains
 
-39 EVM chains are listed. Every one uses a **public RPC endpoint only** (no API keys). The list lives in `evm/chains/chains.json` and is built by `evm/chains/build.py` from the public ethereum-lists/chains registry; the web app and the relayer each carry a copy of that file.
+40 EVM chains are listed. Every one uses a **public RPC endpoint only** (no API keys). The list lives in `evm/chains/chains.json` and is built by `evm/chains/build.py` from the public ethereum-lists/chains registry; the web app and the relayer each carry a copy of that file.
 
 ## What a chain needs
 
@@ -57,6 +57,7 @@ This was read from documentation in December 2026. It was not tested against liv
 | Monad | 143 | MON | no | expected |
 | MegaETH | 4326 | ETH | yes | expected |
 | Plasma | 9745 | XPL | no | expected |
+| ApeChain | 33139 | APE | yes | confirmed |
 
 ## Not supported
 
