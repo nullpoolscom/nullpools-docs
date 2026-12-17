@@ -122,10 +122,10 @@ Or `docker build -t nullpools-relayer . && docker run -d --restart unless-stoppe
 
 Any token pair can have one market per chain. A market is a constant-product pool (full range, like Uniswap v2) held inside the vault. There is no oracle: the price follows trades, and arbitrage keeps it near the real market where one exists.
 
-- **Create market:** a signed order. You deposit both tokens from your vault balance and the ratio sets the starting price. The first creator earns 50% of that pool's swap fees. 1,000 shares are locked forever.
+- **Create market:** a signed order. You deposit both tokens from your vault balance and the ratio sets the starting price. The first creator earns 10% of that pool's swap fees. 1,000 shares are locked forever.
 - **Add liquidity:** a signed order. It takes both tokens at the pool's current ratio (at most the caps you sign) and gives you shares, with a minimum share count you sign.
 - **Remove liquidity:** a signed order that burns shares and credits both tokens back to your vault balance. The relayer fee is taken out of what you receive.
-- **Swap through a pool:** a signed order. The fee is 1% of the gross output: 50% to the creator, 20% to the treasury address fixed at deployment, 30% stays in the pool for liquidity providers.
+- **Swap through a pool:** a signed order. The fee is 1% of the gross output: 10% to the creator, 20% to the treasury address fixed at deployment, 70% stays in the pool for liquidity providers.
 - **Claim fees:** the market creator moves unclaimed creator fees into their balance with a signed order. Anyone can send the treasury's fees to the treasury address.
 - Same rules as every other action: signed with ML-DSA, run by any relayer, each with its own transaction hash.
 

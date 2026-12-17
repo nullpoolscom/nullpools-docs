@@ -19,7 +19,7 @@ Scope of phase 1: **EVM chains only**. Solana is a later phase.
 | --- | --- |
 | Deposit any token | Permissionless. Anyone calls `deposit(token, amount, accountId)` from any wallet. Exact-transfer check (balance delta must equal `amount`). Native ETH supported. |
 | Withdraw | Signed order, pays to any address on the same chain. |
-| Swap | Signed order. Either an external route (aggregator) or a built-in Nullpools pool, with measured balance deltas and a user `minOut`. Pool swaps pay a 1% output fee (50% creator, 20% treasury, 30% stays for LPs). |
+| Swap | Signed order. Either an external route (aggregator) or a built-in Nullpools pool, with measured balance deltas and a user `minOut`. Pool swaps pay a 1% output fee (10% creator, 20% treasury, 70% stays for LPs). |
 | Create market | Signed order, seeded from the creator's vault balance. One constant-product pool per pair per chain, full range, price set by the first deposit. |
 | Add / remove LP | Signed order. Pools are accounting inside the vault, accounts hold shares. |
 | Claim fees | Creator claims by signed order. LPs earn through the pool (their share stays in reserves). Treasury fees go to an address fixed at deployment. |

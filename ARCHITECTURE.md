@@ -21,7 +21,7 @@
 
 ## Fees
 
-Pool swaps pay 1% of the gross output: 50% to the pool creator, 30% to liquidity providers, 20% to the treasury. The treasury address is immutable.
+Pool swaps pay 1% of the gross output: 10% to the pool creator, 70% to liquidity providers, 20% to the treasury. The treasury address is immutable.
 
 ## Trust assumptions
 

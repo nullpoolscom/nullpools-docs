@@ -11,16 +11,16 @@ Work through this top to bottom before real money touches the vault. Items marke
 
 ## 2. Deploy
 
-- [ ] **Vault per chain (you).** Use the app's "Deploy" button with your wallet, or your own script. The CREATE2 deployment gives the same address on every chain: `0x5Bb8dfbcEb4e883B9E9C11b515A10fFe122264c9`. After each deployment, verify the address has code and the source is verified on the explorer.
+- [ ] **Vault per chain (you).** Use the app's "Deploy" button with your wallet, or your own script. The CREATE2 deployment gives the same address on every chain: `0xC33f5be802489609fFeeB08A7d983303e3700000`. After each deployment, verify the address has code and the source is verified on the explorer.
 - [ ] **Starknet ledger (optional, you).** Declare and deploy the Cairo contract from `nullpools-starknet` with your own account. Skip it if you only use the relayer feed.
 
 ## 3. Configure
 
 | Where | Variable | Value |
 | --- | --- | --- |
-| Web | `VITE_VAULT_ADDRESS` | `0x5Bb8dfbcEb4e883B9E9C11b515A10fFe122264c9` |
+| Web | `VITE_VAULT_ADDRESS` | `0xC33f5be802489609fFeeB08A7d983303e3700000` |
 | Web | `VITE_REOWN_PROJECT_ID` | your Reown project id |
-| Web | `VITE_VAULT_FROM_BLOCK_<chainId>` | deployment block per chain, so history loads fast |
+| Web | `VITE_VAULT_FROM_BLOCK_<chainId>` | deployment block per chain, so history loads fast (Robinhood Chain: `VITE_VAULT_FROM_BLOCK_4663=139967586`) |
 | Web | `VITE_LEDGER_ADDRESS` | ledger address, if used |
 | API | `VAULT_ADDRESS` | same vault address |
 | API | `SIMPLESWAP_API_KEY` | a **new** key (see section 6) |
