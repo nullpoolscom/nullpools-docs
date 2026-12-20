@@ -6,7 +6,7 @@ Nullpools is post-quantum first. An account is an off-chain ML-DSA (FIPS 204) ke
 
 ### What is live
 
-- One ownerless vault per EVM chain at the same address (`0xC33f5be802489609fFeeB08A7d983303e3700000`), live on Robinhood Chain (4663) and BNB Chain (56). See `VAULT_V2.md`.
+- One ownerless vault per EVM chain at the same address (`0xC33f5be802489609fFeeB08A7d983303e3700000`), live on Robinhood Chain (4663), BNB Chain (56) and Ethereum (1). See `VAULT_V2.md`.
 - An on-chain ML-DSA verifier and a Keccak helper that the vault uses to check every signed order.
 - A public Starknet order ledger: a mailbox for signed orders with no funds, no owner and no upgrade path. Source verified on Voyager.
 - Permissionless relayers. Anyone can execute a posted order from the Feed with their own wallet. The relayer bot is optional.

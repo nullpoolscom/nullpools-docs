@@ -30,6 +30,7 @@ Changing a contract is cheapest now, before the audit and before real liquidity 
   - Treasury `0x5069d3E8141FAaBb2A942Bd369FE6d3a0846B938`
   - First transaction in block 139967586.
 - Also live on BNB Chain (56) as of 2026-12-18, with the same vault, verifier and helper addresses.
+- Also live on Ethereum (1) as of 2026-12-20. The vault was created in block 26670259 (transaction `0xfd5c5a049aab2608b900e74ff4097bf6d20b78f19173d4ea763c493c7d60db75`), through the same CREATE2 proxy, at the same addresses.
 - Other chains get the same addresses through the app's activation file (`public/activation.json`) or `deploy.mjs deploy` with the same salt label.
 - Vault v1 (`0x5Bb8…64c9`) was never used: balance 0, no tokens and no events at the time of retirement. The app points at v2 only.
 - Both vaults are unaudited.

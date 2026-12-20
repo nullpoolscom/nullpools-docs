@@ -1,7 +1,7 @@
 # Nullpools guide: accounts, ML-DSA, every feature, relayers and liquidity
 
 Plain-language reference for people using the exchange, running a relayer, or reading the design.
-Live on Robinhood Chain and BNB Chain (vault) and Starknet mainnet (ledger). *contract not audited yet, try with small amounts first*
+Live on Robinhood Chain, BNB Chain and Ethereum (vault) and Starknet mainnet (ledger). *contract not audited yet, try with small amounts first*
 
 ## 1. The pieces
 
