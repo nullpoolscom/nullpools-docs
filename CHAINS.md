@@ -1,6 +1,6 @@
 # Supported chains
 
-40 EVM chains are listed. Every one uses a **public RPC endpoint only** (no API keys). The list lives in `evm/chains/chains.json` and is built by `evm/chains/build.py` from the public ethereum-lists/chains registry; the web app and the relayer each carry a copy of that file.
+39 EVM chains are listed. Every one uses a **public RPC endpoint only** (no API keys). The list lives in `evm/chains/chains.json` and is built by `evm/chains/build.py` from the public ethereum-lists/chains registry; the web app and the relayer each carry a copy of that file.
 
 ## What a chain needs
 
@@ -39,7 +39,6 @@ This was read from documentation in December 2026. It was not tested against liv
 | Unichain | 130 | ETH | yes | confirmed |
 | World Chain | 480 | ETH | yes | confirmed |
 | Soneium | 1868 | ETH | yes | confirmed |
-| Lisk | 1135 | ETH | yes | confirmed |
 | opBNB | 204 | BNB | yes | expected |
 | Katana | 747474 | ETH | yes | expected |
 | Avalanche C-Chain | 43114 | AVAX | no | confirmed |
