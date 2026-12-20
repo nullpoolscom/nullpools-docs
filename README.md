@@ -2,7 +2,7 @@
 
 Nullpools is a set of shadow swap pools on EVM chains, and it is post-quantum first. Accounts are ML-DSA (FIPS 204) keys made from 24 recovery words and kept encrypted in the browser, not wallets. An account is funded by a direct deposit (your wallet is linked to it on-chain) or by the private route (funds arrive from a one-time wallet, so nothing links the account to your wallet). One shared, ownerless vault per chain holds the funds. Permissionless relayers submit signed orders. A Starknet ledger is an optional public mailbox for those orders.
 
-The user-facing documentation lives in the web app at `/docs`. This folder holds the technical notes.
+The user-facing documentation lives in the web app at `/docs`. This folder holds the technical notes. The API description (OpenAPI 3.1) is published at <https://nullpools.com/openapi.yaml>.
 
 | File | Contents |
 | --- | --- |
