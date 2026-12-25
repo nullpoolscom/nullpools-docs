@@ -1,6 +1,6 @@
 # Supported chains
 
-40 EVM chains are listed. Every one uses a **public RPC endpoint only** (no API keys). The list lives in `evm/chains/chains.json` and is built by `evm/chains/build.py` from the public ethereum-lists/chains registry; the web app and the relayer each carry a copy of that file.
+More than 40 EVM chains are listed (41 today). Every one uses a **public RPC endpoint only** (no API keys). The list lives in `evm/chains/chains.json` and is built by `evm/chains/build.py` from the public ethereum-lists/chains registry; the web app and the relayer each carry a copy of that file.
 
 ## What a chain needs
 
@@ -54,13 +54,17 @@ This was read from documentation in December 2026. It was not tested against liv
 | Flare | 14 | FLR | no | confirmed |
 | Core | 1116 | CORE | no | check |
 | Monad | 143 | MON | no | expected |
-| MegaETH | 4326 | ETH | yes | expected |
 | Plasma | 9745 | XPL | no | expected |
+| Arc | 5042 | USDC | no | expected |
+| Stable | 988 | USDT0 | no | check |
 | ApeChain | 33139 | APE | yes | confirmed |
 | Kaia | 8217 | KAIA | no | confirmed |
 
+Arc and Stable pay gas in a dollar stablecoin, so their native coin and its ERC-20 form are the same money with different decimals (18 as the native coin, 6 as the ERC-20). Use the ERC-20 form for pools on these chains. Arc's public RPC and explorer are listed in its docs, but one provider notes Circle labels them permissioned, so the app may not reach it from every network. Stable's Cancun support is not confirmed in its docs, which is why it is marked `check`; the on-chain test settles it.
+
 ## Not supported
 
+- **MegaETH (4326):** removed from the list in December 2026 after most of its ecosystem moved to other chains. The chain itself still runs, and it can come back.
 - **Metis Andromeda (1088):** documentation lists Berlin opcodes and PUSH0, not Cancun.
 - **Kava EVM (2222):** rejects PUSH0 and the Cancun opcodes.
 - **Polygon zkEVM (1101):** older EVM and being retired.
